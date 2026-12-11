@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KenKen單字大冒險 - Grade 3 Vocabulary Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部導覽與狀態列 -->
+    <header class="topbar">
+      <div class="brand" id="btn-home" title="回到大廳">
+        <div class="brand-logo">🧭</div>
+        <div class="brand-text">
+          <h1>KenKen單字大冒險</h1>
+          <span class="subtitle">Grade 3 Vocabulary Adventure</span>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="selector-group">
+          <label for="unit-select">單元 Unit</label>
+          <select id="unit-select"></select>
+        </div>
+        <div class="selector-group">
+          <label for="lesson-select">課次 Lesson</label>
+          <select id="lesson-select"></select>
+        </div>
+        <button id="btn-starred-mode" class="btn-chip" title="切換只練習收藏的不熟單字">
+          ⭐ 不熟單字 (<span id="starred-count">0</span>)
+        </button>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-pill level-pill" title="累積經驗值升級冒險者稱號">
+          <span class="stat-icon">🏅</span>
+          <div>
+            <div class="stat-label" id="player-title">Lv.1 見習探險家</div>
+            <div class="xp-track"><div class="xp-fill" id="xp-bar" style="width: 0%"></div></div>
+          </div>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-icon">💎</span>
+          <div>
+            <div class="stat-label">總積分</div>
+            <div class="stat-value" id="total-xp">0</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main id="main-container">
+      <!-- 1. 遊戲大廳 Lobby -->
+      <section id="view-lobby" class="view active">
+        <div class="hero-banner">
+          <div class="hero-content">
+            <span class="badge-tag">Grade 3 全套 6 大單元收錄</span>
+            <h2>歡迎來到 KenKen單字大冒險！</h2>
+            <p>挑選上方單元與課次，透過三大闖關挑戰與互動單字卡，輕鬆掌握所有核心字彙與英文釋義。</p>
+            <div class="current-scope-box">
+              <span>目前範圍：</span>
+              <strong id="scope-summary">Unit 1 - Lesson 1 (12 個單字)</strong>
+            </div>
+          </div>
+          <div class="hero-mascot">🦁🗺️✨</div>
+        </div>
+
+        <div class="mode-grid">
+          <article class="mode-card card-quiz" data-mode="quiz">
+            <div class="mode-icon">🎯</div>
+            <h3>單字神射手</h3>
+            <p>聆聽真人發音、閱讀英文釋義，在限時內精準射中正確單字！累積連擊拿高分。</p>
+            <div class="mode-meta">
+              <span>⚡ 連擊加分</span>
+              <span>🔊 語音朗讀</span>
+            </div>
+            <button class="btn-primary">開始闖關</button>
+          </article>
+
+          <article class="mode-card card-spell" data-mode="spell">
+            <div class="mode-icon">🪄</div>
+            <h3>拼字魔法師</h3>
+            <p>根據詞性、英文解釋與語音提示，點擊字母方塊或使用鍵盤拼出完整英文單字。</p>
+            <div class="mode-meta">
+              <span>⌨️ 支援鍵盤</span>
+              <span>💡 魔法提示</span>
+            </div>
+            <button class="btn-primary">開始拼字</button>
+          </article>
+
+          <article class="mode-card card-match" data-mode="match">
+            <div class="mode-icon">🧩</div>
+            <h3>記憶配對大挑戰</h3>
+            <p>眼明手快消消樂！將英文單字與對應的英文解釋配對消除，挑戰最快通關紀錄。</p>
+            <div class="mode-meta">
+              <span>⏱️ 計時競速</span>
+              <span>🧠 瞬間記憶</span>
+            </div>
+            <button class="btn-primary">開始配對</button>
+          </article>
+
+          <article class="mode-card card-study" data-mode="study">
+            <div class="mode-icon">📖</div>
+            <h3>單字圖鑑 / 複習本</h3>
+            <p>透過 3D 翻轉單字卡與完整單字總表進行預習，還能把容易忘記的單字加入星號特訓。</p>
+            <div class="mode-meta">
+              <span>🃏 翻轉字卡</span>
+              <span>🔍 快速搜尋</span>
+            </div>
+            <button class="btn-secondary">開啟圖鑑</button>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. 單字神射手 Quiz Mode -->
+      <section id="view-quiz" class="view">
+        <div class="game-header">
+          <button class="btn-back" data-back>← 返回大廳</button>
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span id="quiz-progress-text">第 1 / 10 題</span>
+              <span id="quiz-combo-badge" class="combo-badge hidden">🔥 2 Combo!</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="quiz-progress-bar"></div></div>
+          </div>
+          <div class="score-box">本局得分：<strong id="quiz-score">0</strong></div>
+        </div>
+
+        <div class="question-card">
+          <div class="q-top-row">
+            <span class="pos-badge" id="quiz-pos">n.</span>
+            <button class="btn-audio" id="quiz-speak" title="播放發音">🔊 聽發音</button>
+            <button class="btn-star-toggle" id="quiz-star" title="加入/移除不熟單字">☆</button>
+          </div>
+          <p class="q-prompt-label">請選出符合以下英文釋義的單字：</p>
+          <h3 class="q-definition" id="quiz-definition">extreme wonder or surprise.</h3>
+          <div class="options-grid" id="quiz-options"></div>
+          <div class="feedback-banner hidden" id="quiz-feedback"></div>
+        </div>
+      </section>
+
+      <!-- 3. 拼字魔法師 Spelling Mode -->
+      <section id="view-spell" class="view">
+        <div class="game-header">
+          <button class="btn-back" data-back>← 返回大廳</button>
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span id="spell-progress-text">第 1 / 10 題</span>
+              <span id="spell-streak-text">連續答對：0</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="spell-progress-bar"></div></div>
+          </div>
+          <div class="score-box">本局得分：<strong id="spell-score">0</strong></div>
+        </div>
+
+        <div class="question-card spell-card">
+          <div class="q-top-row">
+            <span class="pos-badge" id="spell-pos">v.</span>
+            <button class="btn-audio" id="spell-speak">🔊 聆聽單字發音</button>
+            <button class="btn-star-toggle" id="spell-star" title="加入/移除不熟單字">☆</button>
+          </div>
+          <p class="q-prompt-label">根據釋義與發音，拼出正確單字：</p>
+          <h3 class="q-definition" id="spell-definition">to land from flight.</h3>
+
+          <div class="spell-slots" id="spell-slots"></div>
+
+          <div class="spell-actions">
+            <button class="btn-hint" id="btn-spell-hint">💡 提示一個字母 (-5分)</button>
+            <button class="btn-clear" id="btn-spell-clear">⌫ 清除重拼</button>
+            <button class="btn-submit" id="btn-spell-check">✨ 送出檢查</button>
+          </div>
+
+          <div class="letter-bank" id="spell-letter-bank"></div>
+          <div class="feedback-banner hidden" id="spell-feedback"></div>
+        </div>
+      </section>
+
+      <!-- 4. 記憶配對大挑戰 Match Mode -->
+      <section id="view-match" class="view">
+        <div class="game-header">
+          <button class="btn-back" data-back>← 返回大廳</button>
+          <div class="match-status">
+            <span>配對進度：<strong id="match-pairs-count">0 / 6</strong></span>
+            <span>⏱️ 時間：<strong id="match-timer">0.0</strong> 秒</span>
+          </div>
+          <button class="btn-secondary btn-sm" id="btn-match-restart">🔄 重新洗牌</button>
+        </div>
+        <p class="match-instruction">點擊一張<strong>英文單字卡</strong>與一張<strong>英文解釋卡</strong>進行配對消除！</p>
+        <div class="match-board" id="match-board"></div>
+      </section>
+
+      <!-- 5. 單字圖鑑 / 複習本 Study Mode -->
+      <section id="view-study" class="view">
+        <div class="game-header">
+          <button class="btn-back" data-back>← 返回大廳</button>
+          <div class="study-tabs">
+            <button class="tab-btn active" data-study-tab="flashcard">🃏 3D 翻轉單字卡</button>
+            <button class="tab-btn" data-study-tab="list">📋 單元單字總表</button>
+          </div>
+          <div class="search-wrap">
+            <input type="text" id="study-search" placeholder="🔍 搜尋全冊單字或解釋..." />
+          </div>
+        </div>
+
+        <!-- 翻轉字卡子視圖 -->
+        <div id="study-flashcard-pane" class="study-pane active">
+          <div class="flashcard-stage">
+            <div class="flashcard" id="flashcard">
+              <div class="flashcard-face flashcard-front">
+                <div class="fc-top">
+                  <span class="fc-unit-tag" id="fc-unit-tag">Unit 1 · Lesson 1</span>
+                  <button class="btn-star-toggle" id="fc-star">☆</button>
+                </div>
+                <div class="fc-word" id="fc-word">alighted</div>
+                <div class="fc-pos" id="fc-pos">(v.)</div>
+                <button class="btn-audio fc-audio-btn" id="fc-speak">🔊 朗讀發音</button>
+                <span class="fc-flip-hint">點擊卡片翻面查看解釋 ↻</span>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <div class="fc-top">
+                  <span class="fc-unit-tag" id="fc-back-word">alighted</span>
+                  <span class="fc-pos" id="fc-back-pos">(v.)</span>
+                </div>
+                <div class="fc-def-title">English Definition</div>
+                <div class="fc-definition" id="fc-definition">a form of the verb alight: to land from flight.</div>
+                <span class="fc-flip-hint">點擊卡片翻回正面 ↺</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-nav">
+            <button class="btn-secondary" id="fc-prev">← 上一張</button>
+            <span id="fc-counter">1 / 12</span>
+            <button class="btn-secondary" id="fc-next">下一張 →</button>
+          </div>
+        </div>
+
+        <!-- 單字總表子視圖 -->
+        <div id="study-list-pane" class="study-pane">
+          <div class="word-table-wrap">
+            <table class="word-table">
+              <thead>
+                <tr>
+                  <th style="width: 60px;">星號</th>
+                  <th style="width: 130px;">單元課次</th>
+                  <th style="width: 180px;">單字 Word</th>
+                  <th style="width: 90px;">詞性</th>
+                  <th>英文釋義 Definition</th>
+                  <th style="width: 80px;">發音</th>
+                </tr>
+              </thead>
+              <tbody id="study-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. 闖關結算畫面 Result Modal -->
+      <section id="view-result" class="view">
+        <div class="result-card">
+          <div class="result-trophy" id="result-icon">🏆</div>
+          <h2 id="result-title">冒險任務完成！</h2>
+          <p class="result-subtitle" id="result-subtitle">太厲害了！你展現了超強的單字實力！</p>
+
+          <div class="result-metrics">
+            <div class="metric-box">
+              <span class="metric-label">獲得積分</span>
+              <strong class="metric-value" id="res-score">+120</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">答對率 / 成績</span>
+              <strong class="metric-value" id="res-accuracy">100%</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">新增複習單字</span>
+              <strong class="metric-value" id="res-missed">0 個</strong>
+            </div>
+          </div>
+
+          <div class="missed-review hidden" id="res-missed-box">
+            <h4>⭐ 已自動為你加入「不熟單字」特訓清單：</h4>
+            <div class="missed-tags" id="res-missed-tags"></div>
+          </div>
+
+          <div class="result-actions">
+            <button class="btn-secondary" data-back>🏠 回到大廳</button>
+            <button class="btn-primary" id="btn-play-again">🔄 再玩一次</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>KenKen單字大冒險 · Grade 3 Wordlist (Unit 1 – Unit 6) · 支援 GitHub Pages 靜態部署</p>
+    </footer>
+  </div>
+
+  <!-- 載入單字庫與主程式 -->
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
